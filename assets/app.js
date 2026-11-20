@@ -234,6 +234,44 @@ function setupFollow() {
   });
 }
 
+function setupVisits() {
+  const el = document.getElementById("visitas");
+  if (!el) return;
+
+  const show = (value) => {
+    const n = Number(value);
+    if (!Number.isFinite(n) || n < 1) return;
+    el.textContent = "Visitas: " + n.toLocaleString("es-CL");
+    el.hidden = false;
+  };
+
+  try {
+    if (sessionStorage.getItem("nb-visitas") === "1") {
+      show(sessionStorage.getItem("nb-visitas-total"));
+      return;
+    }
+  } catch (_) {
+    /* sessionStorage can be blocked; still count this load */
+  }
+
+  const url =
+    "https://hitscounter.dev/api/hit?url=" +
+    encodeURIComponent("https://nikojorquera.github.io/nb-automotriz/") +
+    "&output=json";
+
+  fetch(url, { cache: "no-store", credentials: "omit" })
+    .then((res) => (res.ok ? res.json() : Promise.reject()))
+    .then((data) => {
+      const total = Number(data && data.total_hits);
+      if (!Number.isFinite(total)) return;
+      try {
+        sessionStorage.setItem("nb-visitas", "1");
+        sessionStorage.setItem("nb-visitas-total", String(total));
+      } catch (_) {}
+      show(total);
+    })
+    .catch(() => {});
+}
 
 document.addEventListener("DOMContentLoaded", () => {
   applyBindings();
@@ -241,5 +279,6 @@ document.addEventListener("DOMContentLoaded", () => {
   setupFollow();
   setupForm();
   setupInstall();
+  setupVisits();
   registerWorker();
 });

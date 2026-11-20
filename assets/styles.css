@@ -574,6 +574,11 @@ h3 { font-size: 1.15rem; letter-spacing: -0.02em; }
   color: var(--muted-2);
   font-size: 0.82rem;
 }
+.footer-visits {
+  margin: 8px 0 0;
+  color: var(--muted-2);
+  font-size: 0.82rem;
+}
 
 /* Bottom action bar (mobile) */
 .actionbar {
