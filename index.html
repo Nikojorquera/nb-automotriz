@@ -664,6 +664,16 @@
             <textarea id="problema" name="problema" required placeholder="Describe la falla, el módulo involucrado o el trabajo que necesitas."></textarea>
             <p class="error" id="error-problema"></p>
           </div>
+          <div class="field attach-field">
+            <span class="attach-label" id="adjuntos-label">Foto o video de la falla (opcional)</span>
+            <input id="adjuntos" name="adjuntos" type="file" accept="image/*,video/*" multiple hidden aria-labelledby="adjuntos-label">
+            <button class="btn btn-ghost attach-btn" type="button" id="adjuntos-btn">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.05 12.25 20.2a6 6 0 0 1-8.49-8.49l9.2-9.19a4 4 0 0 1 5.65 5.66l-9.2 9.19a2 2 0 0 1-2.82-2.83l8.49-8.48"/></svg>
+              Agregar foto o video
+            </button>
+            <ul class="attach-list" id="adjuntos-lista" aria-live="polite"></ul>
+            <p class="attach-note" id="adjuntos-nota" hidden></p>
+          </div>
           <button class="btn btn-primary" type="submit">
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M20.5 3.5A11 11 0 0 0 2.1 16.7L1 23l6.5-1.1A11 11 0 0 0 20.5 3.5zm-8.5 17a9.1 9.1 0 0 1-4.6-1.3l-.3-.2-3.8.6.6-3.7-.2-.3A9.1 9.1 0 1 1 12 20.5z"/></svg>
             Enviar cotización por WhatsApp

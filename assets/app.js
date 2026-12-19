@@ -107,6 +107,76 @@ function setupForm() {
     input.addEventListener("input", () => clearError(input));
   });
 
+  const fileInput = form.querySelector("#adjuntos");
+  const fileBtn = form.querySelector("#adjuntos-btn");
+  const fileList = form.querySelector("#adjuntos-lista");
+  const fileNote = form.querySelector("#adjuntos-nota");
+  let attachments = [];
+
+  const canShareFiles = (files) => {
+    try {
+      return !!(navigator.share && navigator.canShare && files.length && navigator.canShare({ files }));
+    } catch (_) {
+      return false;
+    }
+  };
+
+  const renderFiles = () => {
+    if (!fileList) return;
+    fileList.innerHTML = "";
+    attachments.forEach((file, i) => {
+      const li = document.createElement("li");
+      if (file.type.startsWith("image/")) {
+        const img = document.createElement("img");
+        img.alt = "";
+        img.src = URL.createObjectURL(file);
+        li.appendChild(img);
+      } else if (file.type.startsWith("video/")) {
+        const v = document.createElement("video");
+        v.muted = true;
+        v.playsInline = true;
+        v.preload = "metadata";
+        v.src = URL.createObjectURL(file);
+        li.appendChild(v);
+      }
+      const name = document.createElement("span");
+      name.className = "attach-name";
+      name.textContent = file.name;
+      li.appendChild(name);
+      const del = document.createElement("button");
+      del.type = "button";
+      del.setAttribute("aria-label", "Quitar " + file.name);
+      del.textContent = "×";
+      del.addEventListener("click", () => {
+        attachments.splice(i, 1);
+        renderFiles();
+      });
+      li.appendChild(del);
+      fileList.appendChild(li);
+    });
+    if (fileNote) {
+      if (!attachments.length) {
+        fileNote.hidden = true;
+      } else if (canShareFiles(attachments)) {
+        fileNote.hidden = false;
+        fileNote.textContent = "Al enviar se abrirá el menú para compartir: elige WhatsApp y luego N&B Automotriz.";
+      } else {
+        fileNote.hidden = false;
+        fileNote.textContent = "Este navegador no puede adjuntar archivos directo a WhatsApp. Se abrirá el mensaje y después adjunta la foto o el video en el chat.";
+      }
+    }
+  };
+
+  if (fileBtn && fileInput) {
+    fileBtn.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", () => {
+      const picked = Array.from(fileInput.files || []).filter((f) => f.type.startsWith("image/") || f.type.startsWith("video/"));
+      attachments = attachments.concat(picked);
+      fileInput.value = "";
+      renderFiles();
+    });
+  }
+
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     let ok = true;
@@ -149,6 +219,17 @@ function setupForm() {
       "Problema: " + problema,
     ].join("\n");
 
+    if (attachments.length && canShareFiles(attachments)) {
+      const text = message + "\n\nAdjunto foto o video de la falla.";
+      navigator.share({ text, files: attachments }).catch((err) => {
+        if (err && err.name === "AbortError") return;
+        window.location.href = whatsAppUrl(message + "\n\nAdjunto foto o video de la falla en este chat.");
+      });
+      return;
+    }
+    if (attachments.length) {
+      message += "\n\nAdjunto foto o video de la falla en este chat.";
+    }
     window.location.href = whatsAppUrl(message);
   });
 }
